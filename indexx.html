@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ViredHR UX/UI showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<style>
+
+/* ViredHR tokens. Layout idea: dark showcase bar on top, the product lives in a device frame below. */
+:root{
+  --navy:#0B1B3A; --navy2:#1D3461; --ink:#16233B; --muted:#51607A; --line:#DDE3EC; --bg:#F3F5F9; --card:#FFFFFF;
+  --coral:#D6402B; --coral-soft:#FCEBE7; --indigo:#4B4FD9; --indigo-soft:#ECEDFD;
+  --ok:#17845A; --ok-soft:#E3F4EC; --warn:#B86E00; --warn-soft:#FDF1DC; --bad:#C8322B; --bad-soft:#FBE7E5; --info:#1F6FEB; --info-soft:#E4EEFD;
+  --display:"Manrope","Segoe UI",system-ui,sans-serif; --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+html,body,#root{height:100%}
+html body{background:#E7EBF2;color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.disp{font-family:var(--display);letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.over{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* showcase chrome */
+.bar-top{background:var(--navy);color:#fff}
+.seg{display:inline-flex;background:rgba(255,255,255,.08);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:500;color:#C9D3E6;white-space:nowrap}
+.seg button:hover{color:#fff}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--navy);font-weight:600}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.seg.light{background:var(--bg);border:1px solid var(--line)}
+.seg.light button{color:var(--muted);padding:5px 9px}
+.seg.light button[aria-pressed="true"]{background:var(--navy);color:#fff}
+
+/* product components */
+.app{background:var(--bg);color:var(--ink);font-family:var(--body)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(11,27,58,.04)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:#B9C3D3}
+.btn-primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy2);border-color:var(--navy2)}
+.btn-accent{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn-accent:hover{filter:brightness(.94);border-color:var(--coral)}
+.btn-sm{padding:4px 9px;font-size:12px;border-radius:7px}
+.link{color:var(--indigo);font-weight:600}
+.link:hover{text-decoration:underline}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.b-ok{background:var(--ok-soft);color:var(--ok)} .b-warn{background:var(--warn-soft);color:var(--warn)}
+.b-bad{background:var(--bad-soft);color:var(--bad)} .b-info{background:var(--info-soft);color:var(--info)}
+.b-neutral{background:#EDF0F5;color:var(--muted)} .b-ai{background:var(--indigo-soft);color:var(--indigo)}
+.bar{height:7px;border-radius:99px;background:#E6EAF1;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--navy2)}
+.bar>i.ok{background:var(--ok)} .bar>i.warn{background:var(--warn)} .bar>i.coral{background:var(--coral)} .bar>i.indigo{background:var(--indigo)}
+.input{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px;background:#fff;color:var(--ink)}
+.input::placeholder{color:#8A96AB}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:500;background:#fff;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:var(--navy2);color:#fff;font-weight:600;font-family:var(--display);flex:none}
+.side{background:var(--navy);color:#C9D3E6}
+.navitem{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;font-size:13.5px;font-weight:500;color:#C9D3E6;width:100%;text-align:left}
+.navitem:hover{background:rgba(255,255,255,.07);color:#fff}
+.navitem[aria-current="page"]{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 3px 0 0 var(--coral)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--muted);flex:1;padding:7px 0 9px}
+.tab[aria-current="page"]{color:var(--coral)}
+.qa{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;text-align:left;width:100%}
+.qa:hover{border-color:var(--navy2)}
+.qa .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--navy);flex:none}
+.qa.hot{background:var(--navy);border-color:var(--navy);color:#fff}
+.qa.hot .ic{background:rgba(255,255,255,.14);color:#fff}
+.qa.done{background:var(--ok-soft);border-color:#BFE3D1;color:var(--ok)}
+.qa.done .ic{background:#fff;color:var(--ok)}
+.brandpanel{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff}
+.fab{position:absolute;z-index:20;display:flex;align-items:center;gap:8px;background:var(--indigo);color:#fff;border-radius:999px;padding:11px 16px;font-weight:600;font-size:13px;box-shadow:0 8px 20px rgba(75,79,217,.35)}
+.drawer{position:absolute;z-index:30;background:#fff;display:flex;flex-direction:column;box-shadow:-12px 0 32px rgba(11,27,58,.18)}
+.scrim{position:absolute;inset:0;z-index:25;background:rgba(11,27,58,.35)}
+.bub{max-width:86%;padding:8px 11px;border-radius:12px;font-size:13px}
+.bub.me{background:var(--navy);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.bub.bot{background:var(--bg);border-bottom-left-radius:4px}
+.toast{background:var(--ink);color:#fff;border-radius:10px;padding:9px 13px;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.star{color:#C9D0DC}.star.on{color:var(--warn)}
+.mk{display:none}
+
+/* device frames */
+.frame{position:relative;overflow:hidden;background:var(--bg)}
+.frame-desktop{border-radius:12px;border:1px solid #C5CEDC;box-shadow:0 18px 40px rgba(11,27,58,.14)}
+.frame-mobile{border-radius:38px;border:9px solid #101827;box-shadow:0 18px 40px rgba(11,27,58,.22)}
+
+/* Wireframe mode: same structure, stripped to greyscale boxes and annotations */
+.wf{filter:grayscale(1);font-family:var(--mono)}
+.wf .app,.wf .disp,.wf .avatar{font-family:var(--mono)}
+.wf .app{background:#FAFAFA}
+.wf .card,.wf .qa,.wf .input,.wf .chip,.wf .btn{border:1.5px dashed #8E8E8E;border-radius:3px;box-shadow:none;background:#fff;color:#222}
+.wf .btn-primary,.wf .btn-accent,.wf .qa.hot,.wf .chip[aria-pressed="true"]{background:#3A3A3A;border:1.5px solid #3A3A3A;color:#fff}
+.wf .qa.done{background:#E2E2E2;color:#222}
+.wf .qa .ic,.wf .qa.hot .ic{background:#DADADA;color:#333;border-radius:2px}
+.wf .side,.wf .brandpanel{background:#EDEDED;color:#333;border-right:1.5px dashed #8E8E8E}
+.wf .brandpanel *{color:#333!important}
+.wf .navitem{color:#333;border-radius:2px}
+.wf .navitem[aria-current="page"]{background:#CFCFCF;color:#000;box-shadow:none}
+.wf .badge{border-radius:2px;background:#E8E8E8;color:#333;border:1px solid #AAA}
+.wf .bar{border-radius:0;background:#E3E3E3}.wf .bar>i{border-radius:0;background:#6A6A6A}
+.wf .avatar{border-radius:0;color:transparent;background:linear-gradient(to top right,transparent 48%,#888 49%,#888 51%,transparent 52%),linear-gradient(to top left,transparent 48%,#888 49%,#888 51%,transparent 52%),#EEE;border:1px solid #888}
+.wf .fab{background:#3A3A3A;border-radius:3px;box-shadow:none}
+.wf .drawer{box-shadow:none;border-left:1.5px dashed #555}
+.wf .bub{border-radius:2px}.wf .bub.me{background:#3A3A3A}
+.wf .link{color:#111;text-decoration:underline}
+.wf .tab[aria-current="page"]{color:#000;text-decoration:underline}
+.wf .mk{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:99px;background:#000;color:#fff;font:600 10.5px var(--mono);flex:none;vertical-align:middle;margin-left:6px}
+.note-n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:99px;background:#1F4FA8;color:#fff;font:600 11px var(--mono);flex:none}
+.blueprint{background:#F2F6FD;border:1.5px dashed #1F4FA8;border-radius:8px;color:#16325F;font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div id="root"><p style="padding:24px;font-family:system-ui">Loading the ViredHR showcase…</p></div>
+<script type="text/babel" data-presets="react">
+const { useState, useRef, useEffect } = React;
+
+/* ---------- inline SVG icons (Lucide paths, ISC licence) ---------- */
+const ICON_PATHS = {
+ "LayoutDashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"></rect><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"></rect>",
+ "User": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"></path><circle cx=\"12\" cy=\"7\" r=\"4\"></circle>",
+ "Target": "<circle cx=\"12\" cy=\"12\" r=\"10\"></circle><circle cx=\"12\" cy=\"12\" r=\"6\"></circle><circle cx=\"12\" cy=\"12\" r=\"2\"></circle>",
+ "MessageSquare": "<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"></path>",
+ "LogIn": "<path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"></path><polyline points=\"10 17 15 12 10 7\"></polyline><line x1=\"15\" x2=\"3\" y1=\"12\" y2=\"12\"></line>",
+ "Bot": "<path d=\"M12 8V4H8\"></path><rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\"></rect><path d=\"M2 14h2\"></path><path d=\"M20 14h2\"></path><path d=\"M15 13v2\"></path><path d=\"M9 13v2\"></path>",
+ "Bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"></path><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"></path>",
+ "Search": "<circle cx=\"11\" cy=\"11\" r=\"8\"></circle><path d=\"m21 21-4.3-4.3\"></path>",
+ "PanelLeftClose": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"></rect><path d=\"M9 3v18\"></path><path d=\"m16 15-3-3 3-3\"></path>",
+ "PanelLeftOpen": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"></rect><path d=\"M9 3v18\"></path><path d=\"m14 9 3 3-3 3\"></path>",
+ "Clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"></circle><polyline points=\"12 6 12 12 16 14\"></polyline>",
+ "CalendarPlus": "<path d=\"M8 2v4\"></path><path d=\"M16 2v4\"></path><path d=\"M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8\"></path><path d=\"M3 10h18\"></path><path d=\"M16 19h6\"></path><path d=\"M19 16v6\"></path>",
+ "ClipboardCheck": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"></rect><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"></path><path d=\"m9 14 2 2 4-4\"></path>",
+ "Download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"></path><polyline points=\"7 10 12 15 17 10\"></polyline><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"></line>",
+ "Check": "<path d=\"M20 6 9 17l-5-5\"></path>",
+ "X": "<path d=\"M18 6 6 18\"></path><path d=\"m6 6 12 12\"></path>",
+ "ChevronRight": "<path d=\"m9 18 6-6-6-6\"></path>",
+ "ShieldCheck": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"></path><path d=\"m9 12 2 2 4-4\"></path>",
+ "Lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"></rect><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"></path>",
+ "RefreshCw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"></path><path d=\"M21 3v5h-5\"></path><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"></path><path d=\"M8 16H3v5\"></path>",
+ "Users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"></path><circle cx=\"9\" cy=\"7\" r=\"4\"></circle><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"></path><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"></path>",
+ "FileText": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"></path><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"></path><path d=\"M10 9H8\"></path><path d=\"M16 13H8\"></path><path d=\"M16 17H8\"></path>",
+ "GraduationCap": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"></path><path d=\"M22 10v6\"></path><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"></path>",
+ "Wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"></path><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"></path>",
+ "Megaphone": "<path d=\"m3 11 18-5v12L3 14v-3z\"></path><path d=\"M11.6 16.8a3 3 0 1 1-5.8-1.6\"></path>",
+ "BookOpen": "<path d=\"M12 7v14\"></path><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"></path>",
+ "CalendarDays": "<path d=\"M8 2v4\"></path><path d=\"M16 2v4\"></path><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"></rect><path d=\"M3 10h18\"></path><path d=\"M8 14h.01\"></path><path d=\"M12 14h.01\"></path><path d=\"M16 14h.01\"></path><path d=\"M8 18h.01\"></path><path d=\"M12 18h.01\"></path><path d=\"M16 18h.01\"></path>",
+ "BarChart3": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"></path><path d=\"M18 17V9\"></path><path d=\"M13 17V5\"></path><path d=\"M8 17v-3\"></path>",
+ "LifeBuoy": "<circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"m4.93 4.93 4.24 4.24\"></path><path d=\"m14.83 9.17 4.24-4.24\"></path><path d=\"m14.83 14.83 4.24 4.24\"></path><path d=\"m9.17 14.83-4.24 4.24\"></path><circle cx=\"12\" cy=\"12\" r=\"4\"></circle>",
+ "Send": "<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"></path><path d=\"m21.854 2.147-10.94 10.939\"></path>",
+ "Sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"></path><path d=\"M20 3v4\"></path><path d=\"M22 5h-4\"></path><path d=\"M4 17v2\"></path><path d=\"M5 18H3\"></path>",
+ "Monitor": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"></rect><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"></line><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"></line>",
+ "Smartphone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"></rect><path d=\"M12 18h.01\"></path>",
+ "PenTool": "<path d=\"M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z\"></path><path d=\"m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18\"></path><path d=\"m2.3 2.3 7.286 7.286\"></path><circle cx=\"11\" cy=\"11\" r=\"2\"></circle>",
+ "Palette": "<circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"></circle><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"></circle><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"></circle><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"></circle><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"></path>",
+ "Workflow": "<rect width=\"8\" height=\"8\" x=\"3\" y=\"3\" rx=\"2\"></rect><path d=\"M7 11v4a2 2 0 0 0 2 2h4\"></path><rect width=\"8\" height=\"8\" x=\"13\" y=\"13\" rx=\"2\"></rect>",
+ "Eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"></path><circle cx=\"12\" cy=\"12\" r=\"3\"></circle>",
+ "AlertCircle": "<circle cx=\"12\" cy=\"12\" r=\"10\"></circle><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"></line><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"></line>",
+ "CheckCircle2": "<circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"m9 12 2 2 4-4\"></path>",
+ "Upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"></path><polyline points=\"17 8 12 3 7 8\"></polyline><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\"></line>",
+ "Star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"></path>",
+ "ArrowRight": "<path d=\"M5 12h14\"></path><path d=\"m12 5 7 7-7 7\"></path>",
+ "Building2": "<path d=\"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z\"></path><path d=\"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2\"></path><path d=\"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2\"></path><path d=\"M10 6h4\"></path><path d=\"M10 10h4\"></path><path d=\"M10 14h4\"></path><path d=\"M10 18h4\"></path>",
+ "Mail": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"></rect><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"></path>",
+ "MapPin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"></path><circle cx=\"12\" cy=\"10\" r=\"3\"></circle>",
+ "UserPlus": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"></path><circle cx=\"9\" cy=\"7\" r=\"4\"></circle><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"></line><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"></line>",
+ "Fingerprint": "<path d=\"M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4\"></path><path d=\"M14 13.12c0 2.38 0 6.38-1 8.88\"></path><path d=\"M17.29 21.02c.12-.6.43-2.3.5-3.02\"></path><path d=\"M2 12a10 10 0 0 1 18-6\"></path><path d=\"M2 16h.01\"></path><path d=\"M21.8 16c.2-2 .131-5.354 0-6\"></path><path d=\"M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2\"></path><path d=\"M8.65 22c.21-.66.45-1.32.57-2\"></path><path d=\"M9 6.8a6 6 0 0 1 9 5.2v2\"></path>",
+ "LogOut": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"></path><polyline points=\"16 17 21 12 16 7\"></polyline><line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"></line>",
+ "Layers": "<path d=\"m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z\"></path><path d=\"m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65\"></path><path d=\"m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65\"></path>"
+};
+const makeIcon = (name) => ({ size = 24, className, style, fill = 'none' }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor"
+    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style} aria-hidden="true"
+    dangerouslySetInnerHTML={{ __html: ICON_PATHS[name] }} />
+);
+const { LayoutDashboard, User, Target, MessageSquare, LogIn, Bot, Bell, Search, PanelLeftClose, PanelLeftOpen, Clock, CalendarPlus, ClipboardCheck, Download, Check, X, ChevronRight, ShieldCheck, Lock, RefreshCw, Users, FileText, GraduationCap, Wallet, Megaphone, BookOpen, CalendarDays, BarChart3, LifeBuoy, Send, Sparkles, Monitor, Smartphone, PenTool, Palette, Workflow, Eye, AlertCircle, CheckCircle2, Upload, Star, ArrowRight, Building2, Mail, MapPin, UserPlus, Fingerprint, LogOut, Layers } = Object.fromEntries(Object.keys(ICON_PATHS).map((n) => [n, makeIcon(n)]));
+
+
+
+const cx = (...a) => a.filter(Boolean).join(' ');
+const N = ({ n }) => <span className="mk" aria-hidden="true">{n}</span>;
+const Bar = ({ v, tone }) => <div className="bar"><i className={tone} style={{ width: v + '%' }} /></div>;
+const Badge = ({ tone = 'neutral', children }) => <span className={'badge b-' + tone}>{children}</span>;
+const Avatar = ({ name, size = 32 }) => (
+  <span className="avatar" style={{ width: size, height: size, fontSize: size * 0.38 }}>
+    {name.split(' ').map((w) => w[0]).slice(0, 2).join('')}
+  </span>
+);
+const Card = ({ title, icon: I, action, n, children, className }) => (
+  <section className={cx('card p-4', className)}>
+    {title && (
+      <header className="flex items-center gap-2 mb-3">
+        {I && <I size={16} className="muted" />}
+        <h3 className="disp font-bold text-[14.5px] flex-1">{title}{n && <N n={n} />}</h3>
+        {action}
+      </header>
+    )}
+    {children}
+  </section>
+);
+const Logo = ({ light }) => (
+  <span className="inline-flex items-center gap-2">
+    <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg" style={{ background: 'var(--coral)', color: '#fff' }}>
+      <Layers size={15} />
+    </span>
+    <span className="disp font-extrabold text-[16px]" style={{ color: light ? '#fff' : 'var(--navy)' }}>ViredHR</span>
+  </span>
+);
+
+/* ---------- sample data ---------- */
+const EMP = { name: 'Riya Menon', id: 'HV-2217', title: 'Senior Admissions Counselor', dept: 'Student Counseling', loc: 'Gurugram · Hybrid, Tue to Thu in office', manager: 'Karan Bhatia', joined: '12 Aug 2024', email: 'riya.menon@herovired.example' };
+const HRP = { name: 'Arjun Mehta', title: 'HR Recruiter', dept: 'HR Recruitment' };
+const SCREENS = [
+  { id: 'dashboard', label: 'Dashboard', short: 'Home', icon: LayoutDashboard },
+  { id: 'profile', label: 'Employee Profile', short: 'Profile', icon: User },
+  { id: 'performance', label: 'Performance Review', short: 'Reviews', icon: Target },
+  { id: 'comms', label: 'Communication Hub', short: 'Comms', icon: MessageSquare },
+];
+const INIT_APPROVALS = [
+  { id: 1, who: 'Sneha Iyer', dept: 'Academic Operations', what: 'Casual leave · 17 to 18 Dec (2 days)', type: 'Leave' },
+  { id: 2, who: 'Rahul Verma', dept: 'Tech', what: 'Offer letter · SDE II · joining 5 Jan', type: 'Offer' },
+  { id: 3, who: 'Meera Nair', dept: 'Student Counseling', what: 'PAN and address proof verification', type: 'Documents' },
+  { id: 4, who: 'Aditya Rao', dept: 'Academic Operations', what: 'Remote-day exception · Mon 21 Dec', type: 'Attendance' },
+];
+const INIT_DOCS = [
+  { id: 1, name: 'Signed offer letter', st: 'verified' }, { id: 2, name: 'Aadhaar card', st: 'verified' },
+  { id: 3, name: 'PAN card', st: 'verified' }, { id: 4, name: 'Bank details and cancelled cheque', st: 'uploaded' },
+  { id: 5, name: 'Education certificates', st: 'uploaded' }, { id: 6, name: 'Current address proof', st: 'pending' },
+];
+const GOALS = [
+  { id: 1, name: 'Counsel-to-enrolment conversion of 18%', now: '16.4% of 18%', v: 91, w: 40 },
+  { id: 2, name: 'Learner NPS of 60 on counseling calls', now: '57 of 60', v: 95, w: 25 },
+  { id: 3, name: 'Complete Consultative Selling certification', now: '3 of 4 modules', v: 75, w: 20 },
+  { id: 4, name: 'Mentor 2 new counselors through onboarding', now: '1 of 2', v: 50, w: 15 },
+];
+const ANNOUNCE = [
+  { id: 1, title: 'Year-end payroll cut-off: submit claims by 22 Dec', from: 'HR Operations', date: '14 Dec', read: 212, ack: true },
+  { id: 2, title: 'Revised hybrid work policy takes effect 1 Jan 2027', from: 'People Team', date: '11 Dec', read: 187 },
+  { id: 3, title: 'Town hall: FY27 programme roadmap, Fri 18 Dec, 4 PM', from: 'Leadership', date: '9 Dec', read: 244 },
+];
+const POLICIES = [
+  ['Leave Policy', 'v4.2', '02 Nov 2026'], ['Hybrid Work Policy', 'v2.1', '11 Dec 2026'], ['L&D Reimbursement Policy', 'v3.0', '18 Sep 2026'],
+  ['POSH Policy', 'v1.4', '06 Jul 2026'], ['Travel and Expense Policy', 'v2.6', '21 Aug 2026'], ['Code of Conduct', 'v5.0', '01 Apr 2026'],
+];
+const EVENTS = [
+  { id: 1, d: 'Tue 15', t: '11:00', name: 'POSH refresher training', tag: 'Mandatory', tone: 'bad', where: 'Online' },
+  { id: 2, d: 'Wed 16', t: '15:00', name: 'Consultative Selling · Module 4', tag: 'L&D', tone: 'info', where: 'Online' },
+  { id: 3, d: 'Fri 18', t: '16:00', name: 'Town hall: FY27 programme roadmap', tag: 'All hands', tone: 'neutral', where: 'Gurugram + stream' },
+  { id: 4, d: 'Fri 18', t: '18:00', name: 'Year-end social', tag: 'Engagement', tone: 'ok', where: 'Gurugram campus' },
+  { id: 5, d: 'Mon 21', t: '10:00', name: 'New-joiner induction · Cohort 14', tag: 'Onboarding', tone: 'warn', where: 'Mumbai + online' },
+];
+const QA = [
+  { k: ['leave', 'balance', 'holiday'], q: 'What is my leave balance?', a: 'You have 14 days available: 6 Casual, 5 Sick and 3 Earned. Earned leave carries forward up to 30 days.', src: 'Leave Policy v4.2 · section 3' },
+  { k: ['wfh', 'hybrid', 'remote', 'home'], q: 'What is the hybrid work policy?', a: 'Your team is in office Tuesday to Thursday. An extra remote day needs manager approval at least one working day ahead.', src: 'Hybrid Work Policy v2.1 · section 2' },
+  { k: ['salary', 'payroll', 'payslip', 'credited'], q: 'When is salary credited?', a: 'Salary is credited on the last working day of the month. Your December payslip appears on 31 Dec under Profile, Benefits and payslips.', src: 'Payroll calendar FY26' },
+  { k: ['reimburse', 'l&d', 'course', 'learning', 'certif'], q: 'How do I claim L&D reimbursement?', a: 'Up to ₹40,000 a financial year for approved courses. Upload the invoice and certificate within 30 days; approval goes to your manager, then HR.', src: 'L&D Reimbursement Policy v3.0 · section 5' },
+  { k: ['offer', 'pipeline', 'candidate', 'joiner'], q: 'What needs my attention in the pipeline?', a: '6 offers are accepted and 4 candidates still have documents pending. Cohort 14 induction is on Mon 21 Dec with 5 joiners day-1 ready.', src: 'ATS sync · 08:30 today', hr: true },
+];
+const NOTES = {
+  login: [
+    ['Single sign-on first', 'One tap with the company SSO. No separate HR password to remember or reset.', 'Gap 1 · fewer clicks'],
+    ['Role-based access badge', 'The role is shown before entry, so employees and recruiters land on the right dashboard.', 'Gap 4 · role clarity'],
+    ['Security indicators', 'SOC 2 and GDPR cues sit beside the sign-in action to raise security confidence.', 'Trust'],
+    ['Quick registration', 'Three fields, approved by HR. Replaces the email and Excel access tracker.', 'Gap 2 · one hub'],
+  ],
+  dashboard: [
+    ['Quick-action bar', 'Check-in is 1 tap. Leave is 2 taps: open, submit. Nothing sits deeper than the first screen.', 'Gap 1 · fewer clicks'],
+    ['KPIs with sync status', 'Payroll and ATS sync are visible, so nobody reconciles in Excel.', 'Gap 2 · one hub'],
+    ['Reminders and approvals', 'System-generated nudges. Recruiters approve in place without opening the record.', 'Gap 3 · automation'],
+    ['Role-adaptive panel', 'Same layout for both personas. Employees see self-service, recruiters see the pipeline.', 'Gap 4 · role clarity'],
+    ['AI HR Assistant', 'On every screen. Answers leave and policy questions with a source, and escalates to HR.', 'Gap 3 · smart features'],
+    ['Same destinations on mobile', 'Sidebar becomes a bottom bar with the same four items. No feature is desktop-only.', 'Gap 5 · mobile parity'],
+  ],
+  profile: [
+    ['Details on one page', 'Personal, role and reporting line together. No tab-hopping.', 'Gap 1 · fewer clicks'],
+    ['Digital document checklist', 'Upload and verify with status per document. Replaces email attachments and Excel trackers.', 'Gap 2 · one hub'],
+    ['L&D progress', 'Training progress pulled from the learning platform, visible to employee and HR.', 'Gap 2 · one hub'],
+    ['Payslips and benefits', 'Self-service access. Removes routine payslip requests to HR.', 'Gap 3 · self-service'],
+  ],
+  performance: [
+    ['Cycle status strip', 'Shows the current step and deadline, with automated reminders before it.', 'Gap 3 · automation'],
+    ['Rate inline', 'Self and manager ratings sit in the goal row. One tap per rating, no separate form.', 'Gap 1 · fewer clicks'],
+    ['Export report', 'PDF or CSV in one tap. Replaces manual Excel compilation.', 'Gap 2 · one hub'],
+    ['Feedback history', 'Past feedback stays with the review, not in email threads.', 'Gap 2 · one hub'],
+  ],
+  comms: [
+    ['Official announcements', 'Read receipts and acknowledgement. Replaces WhatsApp broadcast groups.', 'Gap 2 · replaces WhatsApp'],
+    ['Policy library', 'Searchable, versioned single source. Replaces PDFs forwarded by email.', 'Gap 2 · replaces email'],
+    ['Training and engagement calendar', 'RSVP in one tap. Replaces the shared Excel calendar.', 'Gap 2 · replaces Excel'],
+    ['Pulse survey', 'One question, one tap, anonymous.', 'Gap 1 · fewer clicks'],
+    ['Secure HR helpdesk', 'Ticketed chat with a response-time target. Replaces personal messages to HR.', 'Gap 2 · replaces WhatsApp'],
+  ],
+};
+
+/* ---------- Login ---------- */
+function Login({ mobile, role, setRole, onEnter }) {
+  const [tab, setTab] = useState('signin');
+  const [msg, setMsg] = useState('');
+  return (
+    <div className={cx('app absolute inset-0 flex overflow-y-auto', mobile && 'flex-col')}>
+      <div className={cx('brandpanel flex flex-col gap-6', mobile ? 'p-6' : 'w-[44%] p-10 justify-between')}>
+        <Logo light />
+        <div>
+          <h1 className={cx('disp font-extrabold', mobile ? 'text-[22px] leading-7' : 'text-[30px] leading-9')} style={{ textWrap: 'balance' }}>
+            Attendance, leave, onboarding, reviews and HR updates in one place.
+          </h1>
+          {!mobile && (
+            <ul className="mt-6 flex flex-col gap-3 text-[13.5px]" style={{ color: '#C9D3E6' }}>
+              {['Check in or apply for leave in one or two taps', 'Official announcements with read receipts', 'AI HR Assistant for leave and policy questions'].map((t) => (
+                <li key={t} className="flex gap-2"><CheckCircle2 size={17} style={{ color: '#fff' }} />{t}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2 text-[12px]">
+          {[[ShieldCheck, 'SOC 2 Type II controls'], [Lock, 'GDPR-aligned data handling'], [Fingerprint, 'MFA through SSO']].map(([I, t]) => (
+            <span key={t} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full" style={{ background: 'rgba(255,255,255,.1)' }}><I size={13} />{t}</span>
+          ))}
+          <N n={3} />
+        </div>
+      </div>
+      <div className="flex-1 flex items-center justify-center p-6" style={{ background: 'var(--card)' }}>
+        <div className="w-full max-w-[360px] flex flex-col gap-4">
+          <div>
+            <h2 className="disp font-extrabold text-[22px]">Welcome to ViredHR</h2>
+            <p className="muted text-[13px]">Hero Vired's people hub. Concept prototype with sample data.</p>
+          </div>
+          <div className="seg light self-start">
+            <button aria-pressed={tab === 'signin'} onClick={() => { setTab('signin'); setMsg(''); }}>Sign in</button>
+            <button aria-pressed={tab === 'register'} onClick={() => { setTab('register'); setMsg(''); }}>Quick registration<N n={4} /></button>
+          </div>
+          {tab === 'signin' ? (
+            <>
+              <button className="btn btn-accent w-full" style={{ padding: '11px 14px', fontSize: 14 }} onClick={onEnter}>
+                <LogIn size={16} />Continue with Hero Vired SSO<N n={1} />
+              </button>
+              <div className="card p-3 flex flex-col gap-2">
+                <div className="flex items-center gap-2 text-[12.5px] font-semibold"><ShieldCheck size={15} style={{ color: 'var(--ok)' }} />Role-based access<N n={2} /></div>
+                <p className="muted text-[12px]">Your role is read from the company directory. Pick one to preview its dashboard.</p>
+                <div className="flex gap-2">
+                  {[['employee', 'Employee', User], ['hr', 'HR Recruiter', Users]].map(([id, l, I]) => (
+                    <button key={id} className="chip flex-1 justify-center" aria-pressed={role === id} onClick={() => setRole(id)}><I size={13} />{l}</button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center gap-3 muted text-[12px]"><span className="flex-1 h-px" style={{ background: 'var(--line)' }} />or use a one-time link<span className="flex-1 h-px" style={{ background: 'var(--line)' }} /></div>
+              <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setMsg('Prototype only: no email is sent. Use the SSO button to enter.'); }}>
+                <label className="sr-only" htmlFor="lg-email">Work email</label>
+                <input id="lg-email" className="input" type="email" placeholder="name@herovired.example" />
+                <button className="btn" type="submit"><Mail size={14} />Send link</button>
+              </form>
+            </>
+          ) : (
+            <form className="flex flex-col gap-2.5" onSubmit={(e) => { e.preventDefault(); setMsg('Prototype only: nothing is submitted. In the product, HR Recruitment approves access within one working day.'); }}>
+              <label className="text-[12px] font-semibold" htmlFor="rg-id">Employee ID<input id="rg-id" className="input mt-1" placeholder="HV-0000" /></label>
+              <label className="text-[12px] font-semibold" htmlFor="rg-email">Work email<input id="rg-email" className="input mt-1" type="email" placeholder="name@herovired.example" /></label>
+              <label className="text-[12px] font-semibold" htmlFor="rg-dept">Department
+                <select id="rg-dept" className="input mt-1" defaultValue="Student Counseling">
+                  {['Academic Operations', 'Student Counseling', 'Tech', 'HR Recruitment'].map((d) => <option key={d}>{d}</option>)}
+                </select>
+              </label>
+              <button className="btn btn-primary mt-1" type="submit"><UserPlus size={15} />Request access</button>
+            </form>
+          )}
+          {msg && <p className="text-[12px] p-2.5 rounded-lg" style={{ background: 'var(--info-soft)', color: 'var(--info)' }}>{msg}</p>}
+          <p className="muted text-[11.5px]">No passwords are stored in ViredHR. Sign-in is handled by the company identity provider.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Dashboard ---------- */
+function Dashboard({ c }) {
+  const { mobile, role, go, toast, s, set } = c;
+  const hr = role === 'hr';
+  const docsDone = s.docs.filter((d) => d.st !== 'pending').length;
+  const kpis = [
+    hr ? { l: 'Team on leave today', v: '7', sub: 'of 260 · 3 planned this week', I: CalendarDays }
+       : { l: 'Leave balance', v: `${s.leaveBal} days`, sub: 'Casual 6 · Sick 5 · Earned 3', I: CalendarDays },
+    hr ? { l: 'Candidate pipeline', v: '42 active', sub: '6 offers accepted · 4 docs pending', I: Users, bar: 62 }
+       : { l: 'Onboarding progress', v: `${docsDone} of ${s.docs.length} documents`, sub: 'Tap to finish the checklist', I: ClipboardCheck, bar: Math.round((docsDone / s.docs.length) * 100), to: 'profile' },
+    hr ? { l: 'Reviews outstanding', v: '30 of 150', sub: 'Self-assessments due Sat 19 Dec', I: Target, to: 'performance' }
+       : { l: 'Next review deadline', v: '5 days', sub: 'Self-assessment due Sat 19 Dec', I: Target, to: 'performance' },
+    { l: 'Integration sync', v: 'All synced', sub: 'Payroll 08:30 · ATS 08:30 · LMS 07:45', I: RefreshCw, ok: true },
+  ];
+  const reminders = [
+    { t: 'Self-assessment due Sat 19 Dec', sub: 'H2 FY26 review · 2 of 4 goals rated', to: 'performance', tone: 'warn', tag: '5 days' },
+    { t: 'Upload current address proof', sub: 'Onboarding document 6 of 6', to: 'profile', tone: 'bad', tag: 'Overdue', hide: docsDone === s.docs.length },
+    { t: 'POSH refresher training', sub: 'Tue 15 Dec, 11:00 · online', to: 'comms', tone: 'info', tag: 'Tomorrow' },
+    { t: 'Acknowledge payroll cut-off notice', sub: 'Posted today by HR Operations', to: 'comms', tone: 'neutral', tag: 'New', hide: s.acked.includes(1) },
+  ].filter((r) => !r.hide);
+  const act = (id, ok) => { set({ approvals: s.approvals.filter((a) => a.id !== id) }); toast(ok ? 'Approved. Requester notified automatically.' : 'Sent back with a note to the requester.'); };
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <p className="over">Mon 14 Dec 2026</p>
+        <h1 className="disp font-extrabold text-[22px]">Good afternoon, {hr ? 'Arjun' : 'Riya'}</h1>
+      </div>
+      <div className={cx('grid gap-3', mobile ? 'grid-cols-2' : 'grid-cols-4')}>
+        <button className={cx('qa', s.checkedIn ? 'done' : 'hot')} onClick={() => { set({ checkedIn: !s.checkedIn }); toast(s.checkedIn ? 'Checked out at 14:24.' : 'Checked in at 14:24 · Gurugram office.'); }}>
+          <span className="ic">{s.checkedIn ? <Check size={18} /> : <Clock size={18} />}</span>
+          <span><b className="block text-[13.5px]">{s.checkedIn ? 'Checked in' : 'Check in'}<N n={1} /></b><span className="text-[11.5px] opacity-80">{s.checkedIn ? '14:24 · tap to check out' : '1 tap · location auto-detected'}</span></span>
+        </button>
+        <button className="qa" onClick={() => set({ leaveOpen: true })}>
+          <span className="ic"><CalendarPlus size={18} /></span>
+          <span><b className="block text-[13.5px]">Apply leave</b><span className="muted text-[11.5px]">{s.leaveBal} days available</span></span>
+        </button>
+        <button className="qa" onClick={() => go('profile')}>
+          <span className="ic"><ClipboardCheck size={18} /></span>
+          <span><b className="block text-[13.5px]">Onboarding checklist</b><span className="muted text-[11.5px]">{hr ? '4 joiners with docs pending' : `${docsDone} of ${s.docs.length} complete`}</span></span>
+        </button>
+        <button className="qa" onClick={() => toast(hr ? 'Hiring and attendance report queued as CSV (prototype: no file is created).' : 'Attendance report queued as PDF (prototype: no file is created).')}>
+          <span className="ic"><Download size={18} /></span>
+          <span><b className="block text-[13.5px]">Export report</b><span className="muted text-[11.5px]">{hr ? 'Hiring + attendance · CSV' : 'My attendance · PDF'}</span></span>
+        </button>
+      </div>
+      <div className={cx('grid gap-3', mobile ? 'grid-cols-2' : 'grid-cols-4')}>
+        {kpis.map((k, i) => (
+          <button key={k.l} className="card p-3.5 text-left" onClick={() => k.to && go(k.to)} style={{ cursor: k.to ? 'pointer' : 'default' }}>
+            <div className="flex items-center gap-1.5 muted text-[12px] font-medium"><k.I size={14} />{k.l}{i === 3 && <N n={2} />}</div>
+            <div className="disp font-extrabold text-[19px] mt-1 num flex items-center gap-1.5">{k.ok && <CheckCircle2 size={17} style={{ color: 'var(--ok)' }} />}{k.v}</div>
+            {k.bar != null && <div className="mt-2"><Bar v={k.bar} tone="ok" /></div>}
+            <div className="muted text-[11.5px] mt-1.5">{k.sub}</div>
+          </button>
+        ))}
+      </div>
+      <div className={cx('grid gap-4', mobile ? 'grid-cols-1' : 'grid-cols-5')}>
+        <Card className={mobile ? '' : 'col-span-3'} title={hr ? 'Pending approvals' : 'Reminders and requests'} icon={Bell} n={3}
+          action={<Badge tone={hr ? 'bad' : 'warn'}>{hr ? s.approvals.length : reminders.length} open</Badge>}>
+          {hr ? (
+            s.approvals.length === 0 ? <p className="muted text-[13px] py-4 text-center">All caught up. New requests appear here automatically.</p> :
+            s.approvals.map((a) => (
+              <div key={a.id} className="row flex-wrap">
+                <Avatar name={a.who} size={30} />
+                <div className="flex-1 min-w-[150px]">
+                  <div className="text-[13px] font-semibold">{a.who} <span className="muted font-normal">· {a.dept}</span></div>
+                  <div className="muted text-[12px]">{a.what}</div>
+                </div>
+                <Badge>{a.type}</Badge>
+                <div className="flex gap-1.5">
+                  <button className="btn btn-sm btn-primary" onClick={() => act(a.id, true)}><Check size={13} />Approve</button>
+                  <button className="btn btn-sm" aria-label={'Send back ' + a.who} onClick={() => act(a.id, false)}><X size={13} /></button>
+                </div>
+              </div>
+            ))
+          ) : (
+            <>
+              {reminders.map((r) => (
+                <button key={r.t} className="row w-full text-left" onClick={() => go(r.to)}>
+                  <AlertCircle size={17} style={{ color: `var(--${r.tone === 'neutral' ? 'muted' : r.tone})` }} />
+                  <span className="flex-1"><b className="block text-[13px]">{r.t}</b><span className="muted text-[12px]">{r.sub}</span></span>
+                  <Badge tone={r.tone}>{r.tag}</Badge><ChevronRight size={15} className="muted" />
+                </button>
+              ))}
+              <p className="over mt-3 mb-1">My requests</p>
+              {s.requests.map((r) => (
+                <div key={r.t} className="row"><span className="flex-1 text-[13px]">{r.t}</span><Badge tone={r.tone}>{r.st}</Badge></div>
+              ))}
+            </>
+          )}
+        </Card>
+        <Card className={mobile ? '' : 'col-span-2'} title={hr ? 'Onboarding pipeline' : 'This week'} icon={hr ? Users : CalendarDays} n={4}
+          action={<button className="link text-[12px]" onClick={() => go(hr ? 'profile' : 'comms')}>{hr ? 'Open checklist' : 'Full calendar'}</button>}>
+          {hr ? (
+            <div className="flex flex-col gap-2.5">
+              {[['Offer accepted', 6, 100], ['Documents pending', 4, 67], ['IT and access setup', 3, 50], ['Day-1 ready', 5, 83]].map(([l, n, v], i) => (
+                <div key={l}>
+                  <div className="flex justify-between text-[12.5px]"><span>{l}</span><b className="num">{n}</b></div>
+                  <Bar v={v} tone={i === 1 ? 'warn' : i === 3 ? 'ok' : ''} />
+                </div>
+              ))}
+              <p className="muted text-[11.5px]">Cohort 14 joins Mon 21 Dec. Reminders go to the 4 candidates with documents pending every 48 hours.</p>
+            </div>
+          ) : (
+            EVENTS.slice(0, 4).map((e) => (
+              <div key={e.id} className="row">
+                <span className="w-[52px] text-[12px] font-semibold num">{e.d}<br /><span className="muted font-normal">{e.t}</span></span>
+                <span className="flex-1 text-[13px]">{e.name}</span><Badge tone={e.tone}>{e.tag}</Badge>
+              </div>
+            ))
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Profile ---------- */
+function Profile({ c }) {
+  const { mobile, role, toast, s, set } = c;
+  const hr = role === 'hr';
+  const done = s.docs.filter((d) => d.st !== 'pending').length;
+  const upd = (id, st, m) => { set({ docs: s.docs.map((d) => (d.id === id ? { ...d, st } : d)) }); toast(m); };
+  const two = mobile ? 'grid-cols-1' : 'grid-cols-2';
+  return (
+    <div className="flex flex-col gap-4">
+      {hr && <div className="text-[12.5px] p-2.5 rounded-lg flex items-center gap-2" style={{ background: 'var(--info-soft)', color: 'var(--info)' }}><Eye size={15} />Recruiter view of {EMP.name}'s record. You can verify documents and send reminders.</div>}
+      <section className="card p-4 flex flex-wrap items-center gap-4">
+        <Avatar name={EMP.name} size={60} />
+        <div className="flex-1 min-w-[180px]">
+          <h1 className="disp font-extrabold text-[20px]">{EMP.name}<N n={1} /></h1>
+          <p className="text-[13px]">{EMP.title} · {EMP.dept}</p>
+          <p className="muted text-[12px] flex items-center gap-1 mt-0.5"><MapPin size={12} />{EMP.loc}</p>
+        </div>
+        <div className="flex gap-2"><Badge tone="ok">Active</Badge><Badge>{EMP.id}</Badge></div>
+      </section>
+      <div className={cx('grid gap-4', two)}>
+        <Card title="Personal and role details" icon={User}>
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px]">
+            {[['Work email', EMP.email], ['Mobile', '+91 98XXX XX217'], ['Date of joining', EMP.joined], ['Employment type', 'Full-time · Confirmed'], ['Grade', 'L3 · Individual contributor'], ['Cost centre', 'CC-114 Admissions North']].map(([k, v]) => (
+              <div key={k} className="min-w-0"><dt className="muted text-[11.5px]">{k}</dt><dd className="font-medium break-words">{v}</dd></div>
+            ))}
+          </dl>
+        </Card>
+        <Card title="Reporting hierarchy" icon={Building2}>
+          <div className="flex flex-col gap-1.5">
+            {[['Neha Kapoor', 'VP, Learner Success', 0], ['Karan Bhatia', 'Manager, Student Counseling', 1], [EMP.name, EMP.title, 2], ['2 mentees', 'New counselors in onboarding', 3]].map(([n, t, d]) => (
+              <div key={n} className="flex items-center gap-2.5 p-2 rounded-lg" style={{ marginLeft: d * (mobile ? 12 : 20), background: d === 2 ? 'var(--indigo-soft)' : 'var(--bg)' }}>
+                <Avatar name={n} size={26} /><div className="text-[12.5px]"><b>{n}</b><div className="muted text-[11.5px]">{t}</div></div>
+              </div>
+            ))}
+          </div>
+        </Card>
+        <Card title="Onboarding document checklist" icon={ClipboardCheck} n={2} action={<Badge tone={done === s.docs.length ? 'ok' : 'warn'}>{done} of {s.docs.length}</Badge>}>
+          <Bar v={(done / s.docs.length) * 100} tone="ok" />
+          <div className="mt-2">
+            {s.docs.map((d) => (
+              <div key={d.id} className="row">
+                {d.st === 'pending' ? <AlertCircle size={16} style={{ color: 'var(--bad)' }} /> : <CheckCircle2 size={16} style={{ color: d.st === 'verified' ? 'var(--ok)' : 'var(--info)' }} />}
+                <span className="flex-1 text-[13px]">{d.name}</span>
+                {d.st === 'verified' && <Badge tone="ok">Verified</Badge>}
+                {d.st === 'uploaded' && (hr ? <button className="btn btn-sm btn-primary" onClick={() => upd(d.id, 'verified', 'Document verified. Employee notified.')}><Check size={13} />Verify</button> : <Badge tone="info">Awaiting HR</Badge>)}
+                {d.st === 'pending' && (hr ? <button className="btn btn-sm" onClick={() => toast('Reminder sent to ' + EMP.name + '.')}><Bell size={13} />Remind</button> : <button className="btn btn-sm btn-accent" onClick={() => upd(d.id, 'uploaded', 'Uploaded. HR Recruitment will verify (prototype: no file is sent).')}><Upload size={13} />Upload</button>)}
+              </div>
+            ))}
+          </div>
+        </Card>
+        <Card title="Skills and L&D progress" icon={GraduationCap} n={3}>
+          <div className="flex flex-col gap-3">
+            {[['Consultative Selling certification', 75, '3 of 4 modules · next Wed 16 Dec'], ['Data Storytelling for Counselors', 40, '4 of 10 lessons'], ['POSH refresher (mandatory)', 0, 'Due Tue 22 Dec'], ['CRM Advanced Workflows', 100, 'Completed 3 Nov']].map(([n, v, sub]) => (
+              <div key={n}>
+                <div className="flex justify-between text-[13px]"><span className="font-medium">{n}</span><b className="num">{v}%</b></div>
+                <Bar v={v} tone={v === 100 ? 'ok' : v === 0 ? 'coral' : 'indigo'} /><div className="muted text-[11.5px] mt-1">{sub}</div>
+              </div>
+            ))}
+            <div className="flex flex-wrap gap-1.5">{['Admissions counseling', 'CRM', 'Objection handling', 'Hindi · English · Malayalam'].map((k) => <Badge key={k}>{k}</Badge>)}</div>
+          </div>
+        </Card>
+        <Card className={mobile ? '' : 'col-span-2'} title="Benefits and payslips" icon={Wallet} n={4}>
+          <div className={cx('grid gap-x-6', two)}>
+            <div>
+              {['November 2026', 'October 2026', 'September 2026'].map((m) => (
+                <div key={m} className="row"><FileText size={15} className="muted" /><span className="flex-1 text-[13px]">Payslip · {m}</span>
+                  <button className="btn btn-sm" onClick={() => toast('Payslip opens in a secure viewer (prototype).')}><Eye size={13} />View</button></div>
+              ))}
+            </div>
+            <div>
+              {[['Group health cover', '₹5,00,000 · self + 2 dependants', 'ok', 'Active'], ['L&D allowance', '₹18,500 used of ₹40,000', 'info', 'FY26'], ['Form 16 · FY 2025-26', 'Available to download', 'neutral', 'PDF']].map(([n, sub, tone, tag]) => (
+                <div key={n} className="row"><span className="flex-1 text-[13px]"><b className="font-medium">{n}</b><span className="muted text-[11.5px] block">{sub}</span></span><Badge tone={tone}>{tag}</Badge></div>
+              ))}
+            </div>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Performance ---------- */
+const Stars = ({ v, onPick, label }) => (
+  <span className="inline-flex" role="group" aria-label={label}>
+    {[1, 2, 3, 4, 5].map((i) => (
+      <button key={i} disabled={!onPick} aria-label={`${label}: ${i} of 5`} aria-pressed={v === i} onClick={() => onPick && onPick(i)} className={cx('star p-0.5', i <= (v || 0) && 'on')} style={{ cursor: onPick ? 'pointer' : 'default' }}>
+        <Star size={17} fill={i <= (v || 0) ? 'currentColor' : 'none'} />
+      </button>
+    ))}
+  </span>
+);
+function Performance({ c }) {
+  const { mobile, role, toast, s, set } = c;
+  const hr = role === 'hr';
+  const steps = ['Goals set', 'Self-assessment', 'Manager rating', 'Calibration', 'Sign-off'];
+  const rated = Object.values(s.self).filter(Boolean).length;
+  const overall = Math.round(GOALS.reduce((a, g) => a + g.v * g.w, 0) / 100);
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="flex-1 min-w-[200px]">
+          <p className="over">H2 FY26 review cycle · {hr ? 'reviewing ' + EMP.name : 'my review'}</p>
+          <h1 className="disp font-extrabold text-[22px]">Performance review</h1>
+        </div>
+        <div className="flex gap-2">
+          <button className="btn" onClick={() => toast('Performance report queued as PDF (prototype: no file is created).')}><Download size={14} />Export PDF<N n={3} /></button>
+          <button className="btn" onClick={() => toast('Performance report queued as CSV (prototype: no file is created).')}><Download size={14} />CSV</button>
+        </div>
+      </div>
+      <section className="card p-4">
+        <div className="flex flex-wrap items-center gap-2 mb-3">
+          <Badge tone="warn"><Clock size={12} />Self-assessment due Sat 19 Dec · 5 days</Badge><N n={1} />
+          <span className="muted text-[12px] flex-1">Automatic reminders: 7 days, 3 days and 1 day before each deadline.</span>
+          <label className="flex items-center gap-1.5 text-[12px] font-medium" htmlFor="pf-rem"><input id="pf-rem" type="checkbox" checked={s.remOn} onChange={(e) => { set({ remOn: e.target.checked }); toast(e.target.checked ? 'Deadline reminders on.' : 'Deadline reminders paused for this cycle.'); }} />Remind me</label>
+        </div>
+        <ol className={cx('grid gap-2', mobile ? 'grid-cols-1' : 'grid-cols-5')}>
+          {steps.map((st, i) => (
+            <li key={st} className="flex items-center gap-2 p-2 rounded-lg text-[12.5px] font-medium" style={{ background: i === 1 ? 'var(--indigo-soft)' : 'var(--bg)', color: i === 1 ? 'var(--indigo)' : i < 1 ? 'var(--ok)' : 'var(--muted)' }}>
+              {i < 1 ? <CheckCircle2 size={15} /> : <span className="num w-[15px] text-center">{i + 1}</span>}{st}
+            </li>
+          ))}
+        </ol>
+      </section>
+      <Card title="Goals and ratings" icon={Target} n={2} action={<Badge tone="info">Weighted progress {overall}%</Badge>}>
+        {GOALS.map((g) => (
+          <div key={g.id} className={cx('row', mobile ? 'flex-col items-stretch' : '')}>
+            <div className="flex-1 min-w-0">
+              <div className="flex justify-between gap-2 text-[13px]"><b className="font-semibold">{g.name}</b><span className="muted num whitespace-nowrap">{g.w}% weight</span></div>
+              <div className="flex items-center gap-2 mt-1.5"><div className="flex-1"><Bar v={g.v} tone={g.v >= 90 ? 'ok' : g.v >= 70 ? 'indigo' : 'warn'} /></div><span className="muted text-[11.5px] num whitespace-nowrap">{g.now}</span></div>
+            </div>
+            <div className={cx('flex gap-4', mobile ? 'justify-between' : '')}>
+              <div className="text-[11.5px] muted">Self<br /><Stars label={'Self rating, goal ' + g.id} v={s.self[g.id]} onPick={hr ? null : (i) => set({ self: { ...s.self, [g.id]: i } })} /></div>
+              <div className="text-[11.5px] muted">Manager<br />
+                {hr || s.mgr[g.id] ? <Stars label={'Manager rating, goal ' + g.id} v={s.mgr[g.id]} onPick={hr ? (i) => set({ mgr: { ...s.mgr, [g.id]: i } }) : null} /> : <span className="inline-block py-1"><Badge>Pending</Badge></span>}
+              </div>
+            </div>
+          </div>
+        ))}
+        <div className="flex flex-wrap items-center gap-3 mt-3 pt-3" style={{ borderTop: '1px solid var(--line)' }}>
+          <label className="sr-only" htmlFor="pf-note">Summary comment</label>
+          <input id="pf-note" className="input flex-1 min-w-[180px]" placeholder={hr ? 'Manager summary (optional)' : 'One-line summary of your half-year (optional)'} />
+          <button className="btn btn-accent" onClick={() => toast(hr ? 'Manager rating saved. Employee is notified at sign-off.' : rated < 4 ? `Draft saved. ${4 - rated} goals still need a self rating.` : 'Self-assessment submitted to Karan Bhatia.')}>
+            <Send size={14} />{hr ? 'Save manager rating' : `Submit self-assessment (${rated} of 4)`}
+          </button>
+        </div>
+      </Card>
+      <div className={cx('grid gap-4', mobile ? 'grid-cols-1' : 'grid-cols-2')}>
+        <Card title="Feedback history" icon={MessageSquare} n={4}>
+          {[['Karan Bhatia', 'Manager · 28 Oct 2026', 'Strong recovery on conversion after the September dip. Keep documenting call notes the same day.'], ['Sneha Iyer', 'Peer · 14 Sep 2026', 'Patient and clear when handing learners over to Academic Operations.'], ['Karan Bhatia', 'H1 FY26 review · rated 4 of 5', 'Exceeded NPS target. Next step is mentoring new counselors.']].map(([n, m, t]) => (
+            <div key={m} className="row items-start"><Avatar name={n} size={28} /><div><div className="text-[12.5px]"><b>{n}</b> <span className="muted">· {m}</span></div><p className="text-[13px] mt-0.5">{t}</p></div></div>
+          ))}
+        </Card>
+        {hr ? (
+          <Card title="Self-assessment completion by department" icon={BarChart3} action={<button className="btn btn-sm btn-primary" onClick={() => toast('Reminder sent to 30 employees with pending self-assessments.')}><Bell size={13} />Remind 30 pending</button>}>
+            {[['Academic Operations', 38, 52], ['Student Counseling', 41, 46], ['Tech', 29, 40], ['HR Recruitment', 12, 12]].map(([d, a, b]) => (
+              <div key={d} className="mb-2.5"><div className="flex justify-between text-[12.5px]"><span>{d}</span><b className="num">{a} of {b}</b></div><Bar v={(a / b) * 100} tone={a === b ? 'ok' : a / b < 0.75 ? 'warn' : ''} /></div>
+            ))}
+          </Card>
+        ) : (
+          <Card title="Automated deadline reminders" icon={Bell}>
+            {[['Self-assessment', 'Sat 19 Dec', 'warn', '5 days'], ['Manager rating', 'Wed 30 Dec', 'neutral', '16 days'], ['Calibration', 'Fri 8 Jan', 'neutral', 'HR-led'], ['Sign-off conversation', 'Fri 15 Jan', 'neutral', 'With Karan']].map(([n, d, tone, tag]) => (
+              <div key={n} className="row"><CalendarDays size={15} className="muted" /><span className="flex-1 text-[13px]"><b className="font-medium">{n}</b><span className="muted"> · {d}</span></span><Badge tone={tone}>{tag}</Badge></div>
+            ))}
+            <p className="muted text-[11.5px] mt-2">Reminders arrive in ViredHR and by email. Nobody has to chase on WhatsApp.</p>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Communication ---------- */
+function Comms({ c }) {
+  const { mobile, role, toast, s, set } = c;
+  const hr = role === 'hr';
+  const [q, setQ] = useState('');
+  const [draft, setDraft] = useState('');
+  const send = (e) => {
+    e.preventDefault(); if (!draft.trim()) return;
+    set({ desk: [...s.desk, { me: true, t: draft.trim() }, { t: hr ? 'Reply sent to the employee. Ticket stays open until they confirm.' : 'Thanks. Your message is added to HR-4809. HR Operations replies within 4 working hours.' }] });
+    setDraft('');
+  };
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <p className="over">Official channel · replaces informal groups</p>
+        <h1 className="disp font-extrabold text-[22px]">Communication hub</h1>
+      </div>
+      <div className={cx('grid gap-4', mobile ? 'grid-cols-1' : 'grid-cols-5')}>
+        <Card className={mobile ? '' : 'col-span-3'} title="Official announcements" icon={Megaphone} n={1}
+          action={hr && <button className="btn btn-sm btn-primary" onClick={() => toast('Announcement composer opens here (prototype).')}><Megaphone size={13} />New</button>}>
+          {ANNOUNCE.map((a) => {
+            const mine = s.acked.includes(a.id);
+            const read = a.read + (mine ? 1 : 0);
+            return (
+              <div key={a.id} className="row items-start flex-wrap">
+                <div className="flex-1 min-w-[190px]">
+                  <b className="text-[13.5px]">{a.title}</b>
+                  <div className="muted text-[12px]">{a.from} · {a.date}</div>
+                  <div className="flex items-center gap-2 mt-1.5"><div className="w-[110px]"><Bar v={(read / 260) * 100} tone="ok" /></div><span className="muted text-[11.5px] num">Read by {read} of 260</span></div>
+                </div>
+                {hr ? <button className="btn btn-sm" onClick={() => toast(`Reminder sent to ${260 - read} people who have not read it.`)}><Bell size={13} />Nudge {260 - read}</button>
+                  : mine ? <Badge tone="ok"><Check size={12} />{a.ack ? 'Acknowledged' : 'Read'}</Badge>
+                  : <button className="btn btn-sm btn-primary" onClick={() => set({ acked: [...s.acked, a.id] })}>{a.ack ? 'Acknowledge' : 'Mark read'}</button>}
+              </div>
+            );
+          })}
+        </Card>
+        <Card className={mobile ? '' : 'col-span-2'} title="Quick pulse survey" icon={BarChart3} n={4}>
+          {s.pulse ? (
+            <div>
+              <p className="text-[13px] font-semibold flex items-center gap-1.5" style={{ color: 'var(--ok)' }}><CheckCircle2 size={15} />Thanks. Your answer is anonymous.</p>
+              <div className="flex flex-col gap-1.5 mt-3">
+                {[[5, 22], [4, 41], [3, 24], [2, 9], [1, 4]].map(([k, v]) => (
+                  <div key={k} className="flex items-center gap-2 text-[12px] num"><span className="w-3">{k}</span><div className="flex-1"><Bar v={v * 2} tone={k === s.pulse ? 'coral' : ''} /></div><span className="w-8 text-right muted">{v}%</span></div>
+                ))}
+              </div>
+              <p className="muted text-[11.5px] mt-2">184 responses so far this week.</p>
+            </div>
+          ) : (
+            <div>
+              <p className="text-[13.5px] font-semibold">How manageable was your workload this week?</p>
+              <div className="flex gap-2 mt-3">{[1, 2, 3, 4, 5].map((i) => <button key={i} className="chip flex-1 justify-center num" aria-label={`Rate ${i} of 5`} onClick={() => set({ pulse: i })}>{i}</button>)}</div>
+              <div className="flex justify-between muted text-[11.5px] mt-1.5"><span>Not at all</span><span>Very</span></div>
+              <p className="muted text-[11.5px] mt-2">One tap. Anonymous. Closes Fri 18 Dec.</p>
+            </div>
+          )}
+        </Card>
+        <Card className={mobile ? '' : 'col-span-3'} title="Training and engagement calendar" icon={CalendarDays} n={3}>
+          {EVENTS.map((e) => {
+            const on = s.rsvp.includes(e.id);
+            return (
+              <div key={e.id} className="row flex-wrap">
+                <span className="w-[52px] text-[12px] font-semibold num">{e.d}<br /><span className="muted font-normal">{e.t}</span></span>
+                <span className="flex-1 min-w-[140px] text-[13px]"><b className="font-medium">{e.name}</b><span className="muted text-[11.5px] block">{e.where}</span></span>
+                <Badge tone={e.tone}>{e.tag}</Badge>
+                <button className={cx('btn btn-sm', on && 'btn-primary')} aria-pressed={on} onClick={() => set({ rsvp: on ? s.rsvp.filter((x) => x !== e.id) : [...s.rsvp, e.id] })}>{on ? <><Check size={13} />Going</> : 'RSVP'}</button>
+              </div>
+            );
+          })}
+        </Card>
+        <Card className={mobile ? '' : 'col-span-2'} title="Policy library" icon={BookOpen} n={2}>
+          <div className="relative mb-1">
+            <Search size={14} className="absolute left-2.5 top-2.5 muted" />
+            <label className="sr-only" htmlFor="pl-q">Search policies</label>
+            <input id="pl-q" className="input" style={{ paddingLeft: 30 }} placeholder="Search policies" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+          {POLICIES.filter((p) => p[0].toLowerCase().includes(q.toLowerCase())).map(([n, v, d]) => (
+            <button key={n} className="row w-full text-left" onClick={() => toast(`${n} ${v} opens in the reader (prototype).`)}>
+              <FileText size={15} className="muted" /><span className="flex-1 text-[13px]"><b className="font-medium">{n}</b><span className="muted text-[11.5px] block">Updated {d}</span></span><Badge>{v}</Badge>
+            </button>
+          ))}
+          {!POLICIES.some((p) => p[0].toLowerCase().includes(q.toLowerCase())) && <p className="muted text-[12.5px] py-3">No policy matches. Try the AI HR Assistant.</p>}
+        </Card>
+        <Card className={mobile ? '' : 'col-span-5'} title="Secure HR chat and helpdesk" icon={LifeBuoy} n={5} action={<Badge tone="ok"><Lock size={11} />Encrypted · visible to HR only</Badge>}>
+          <div className={cx('grid gap-4', mobile ? 'grid-cols-1' : 'grid-cols-3')}>
+            <div>
+              <p className="over mb-1">{hr ? 'Open tickets' : 'My tickets'}</p>
+              {s.tickets.map((t) => (
+                <div key={t.id} className="row"><span className="flex-1 text-[13px]"><b className="font-medium num">{t.id}</b><span className="muted text-[12px] block">{t.t}</span></span><Badge tone={t.tone}>{t.st}</Badge></div>
+              ))}
+            </div>
+            <div className={cx('flex flex-col gap-2', mobile ? '' : 'col-span-2')}>
+              <div className="flex flex-col gap-2 p-3 rounded-xl max-h-[220px] overflow-y-auto" style={{ border: '1px solid var(--line)' }}>
+                {s.desk.map((m, i) => <div key={i} className={cx('bub', m.me ? 'me' : 'bot')}>{m.t}</div>)}
+              </div>
+              <form className="flex gap-2" onSubmit={send}>
+                <label className="sr-only" htmlFor="hd-msg">Message to HR</label>
+                <input id="hd-msg" className="input" placeholder={hr ? 'Reply to Riya about HR-4809' : 'Message HR Operations about HR-4809'} value={draft} onChange={(e) => setDraft(e.target.value)} />
+                <button className="btn btn-primary" type="submit" aria-label="Send"><Send size={14} /></button>
+              </form>
+            </div>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- AI assistant drawer ---------- */
+function Assistant({ c, onClose }) {
+  const { mobile, role, s, set, go, toast } = c;
+  const [txt, setTxt] = useState('');
+  const end = useRef(null);
+  useEffect(() => { if (end.current) end.current.parentNode.scrollTop = end.current.offsetTop; }, [s.chat.length]);
+  const ask = (q) => {
+    const low = q.toLowerCase();
+    const hit = QA.find((x) => x.k.some((k) => low.includes(k)));
+    const reply = hit ? { t: hit.a, src: hit.src, leave: hit.k[0] === 'leave' } : { t: 'I could not find that in the policy library. I can pass this to HR with the conversation attached.', esc: true };
+    set({ chat: [...s.chat, { me: true, t: q }, reply] });
+  };
+  const escalate = () => {
+    if (!s.tickets.some((t) => t.id === 'HR-4821')) set({ tickets: [{ id: 'HR-4821', t: 'Escalated from AI Assistant', st: 'New', tone: 'info' }, ...s.tickets], chat: [...s.chat, { t: 'Done. Ticket HR-4821 is open with this conversation attached. HR Operations replies within 4 working hours.', src: 'Helpdesk' }] });
+    else toast('This conversation is already with HR as HR-4821.');
+  };
+  const chips = QA.filter((x) => (role === 'hr' ? true : !x.hr)).slice(role === 'hr' ? 1 : 0, role === 'hr' ? 5 : 4);
+  return (
+    <>
+      <div className="scrim" onClick={onClose} />
+      <aside className="drawer" style={mobile ? { left: 0, right: 0, bottom: 0, top: 56, borderRadius: '18px 18px 0 0' } : { top: 0, right: 0, bottom: 0, width: 380 }} aria-label="AI HR Assistant">
+        <header className="flex items-center gap-2 p-3.5" style={{ borderBottom: '1px solid var(--line)' }}>
+          <span className="inline-flex items-center justify-center w-8 h-8 rounded-full" style={{ background: 'var(--indigo-soft)', color: 'var(--indigo)' }}><Bot size={17} /></span>
+          <div className="flex-1"><b className="disp text-[14px]">AI HR Assistant</b><div className="muted text-[11.5px]">Answers from the policy library and your records</div></div>
+          <button className="btn btn-sm" onClick={onClose} aria-label="Close assistant"><X size={14} /></button>
+        </header>
+        <div className="flex-1 overflow-y-auto p-3.5 flex flex-col gap-2.5 relative">
+          {s.chat.map((m, i) => (
+            <div key={i} className={cx('bub', m.me ? 'me' : 'bot')}>
+              {m.t}
+              {m.src && <div className="mt-1.5"><Badge tone="ai"><BookOpen size={11} />{m.src}</Badge></div>}
+              {m.leave && <button className="btn btn-sm mt-2" onClick={() => { onClose(); set({ leaveOpen: true }); }}><CalendarPlus size={13} />Apply leave now</button>}
+              {m.esc && <button className="btn btn-sm btn-accent mt-2" onClick={escalate}><LifeBuoy size={13} />Escalate to HR</button>}
+            </div>
+          ))}
+          <span ref={end} />
+        </div>
+        <div className="p-3.5 flex flex-col gap-2" style={{ borderTop: '1px solid var(--line)' }}>
+          <div className="flex flex-wrap gap-1.5">{chips.map((x) => <button key={x.q} className="chip" style={{ fontSize: 12, padding: '4px 9px' }} onClick={() => ask(x.q)}>{x.q}</button>)}</div>
+          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (txt.trim()) { ask(txt.trim()); setTxt(''); } }}>
+            <label className="sr-only" htmlFor="ai-q">Ask the assistant</label>
+            <input id="ai-q" className="input" placeholder="Ask about leave, payroll, policies" value={txt} onChange={(e) => setTxt(e.target.value)} />
+            <button className="btn btn-primary" type="submit" aria-label="Send"><Send size={14} /></button>
+          </form>
+          <div className="flex items-center justify-between gap-2">
+            <span className="muted text-[11px]">Scripted answers in this prototype.</span>
+            <button className="link text-[12px] inline-flex items-center gap-1" onClick={escalate}><LifeBuoy size={12} />Escalate to HR</button>
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+}
+
+/* ---------- Leave sheet ---------- */
+function LeaveSheet({ c }) {
+  const { mobile, s, set, toast } = c;
+  const [type, setType] = useState('Casual');
+  const [day, setDay] = useState('Fri 18 Dec');
+  const close = () => set({ leaveOpen: false });
+  const submit = () => {
+    set({
+      leaveOpen: false, leaveBal: s.leaveBal - 1,
+      requests: [{ t: `${type} leave · ${day} (1 day)`, st: 'With Karan', tone: 'warn' }, ...s.requests],
+      approvals: [{ id: Date.now(), who: EMP.name, dept: EMP.dept, what: `${type} leave · ${day} (1 day)`, type: 'Leave' }, ...s.approvals],
+    });
+    toast(`Leave request sent to ${EMP.manager}. You will get a reminder if it is not approved in 24 hours.`);
+  };
+  return (
+    <>
+      <div className="scrim" onClick={close} />
+      <div className="drawer p-4 gap-3.5" role="dialog" aria-label="Apply leave" style={mobile ? { left: 0, right: 0, bottom: 0, borderRadius: '18px 18px 0 0' } : { left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: 420, borderRadius: 16 }}>
+        <div className="flex items-center gap-2"><CalendarPlus size={17} /><b className="disp text-[15px] flex-1">Apply leave</b><button className="btn btn-sm" onClick={close} aria-label="Close"><X size={14} /></button></div>
+        <div><p className="over mb-1.5">Type</p><div className="flex flex-wrap gap-2">{[['Casual', 6], ['Sick', 5], ['Earned', 3]].map(([t, n]) => <button key={t} className="chip" aria-pressed={type === t} onClick={() => setType(t)}>{t} · {n} left</button>)}</div></div>
+        <div><p className="over mb-1.5">When</p><div className="flex flex-wrap gap-2">{['Tomorrow, Tue 15 Dec', 'Fri 18 Dec', 'Thu 24 Dec'].map((d) => <button key={d} className="chip" aria-pressed={day === d} onClick={() => setDay(d)}>{d}</button>)}</div></div>
+        <p className="muted text-[12px]">Defaults are pre-filled, so a standard one-day request is a single tap from here. Approver: {EMP.manager}.</p>
+        <button className="btn btn-accent" style={{ padding: '10px 14px' }} onClick={submit}><Send size={14} />Submit request</button>
+      </div>
+    </>
+  );
+}
+
+/* ---------- Product shell ---------- */
+function Product({ wf, mobile, role, setRole, screen, go }) {
+  const [collapsed, setCollapsed] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [toasts, setToasts] = useState([]);
+  const [s, setS] = useState({
+    checkedIn: false, leaveOpen: false, leaveBal: 14, approvals: INIT_APPROVALS, docs: INIT_DOCS, acked: [3], rsvp: [1, 2], pulse: 0, remOn: true,
+    self: { 1: 4, 2: 4, 3: 0, 4: 0 }, mgr: { 1: 4, 2: 0, 3: 0, 4: 0 },
+    requests: [{ t: 'Casual leave · Thu 26 Nov (1 day)', st: 'Approved', tone: 'ok' }, { t: 'L&D claim · ₹6,500 · Consultative Selling', st: 'With HR', tone: 'info' }],
+    tickets: [{ id: 'HR-4809', t: 'Form 16 name correction', st: 'In progress', tone: 'warn' }, { id: 'HR-4788', t: 'Add dependant to health cover', st: 'Resolved', tone: 'ok' }],
+    desk: [{ me: true, t: 'My Form 16 shows my name as "Riya M". Can it be corrected before I file?' }, { t: 'Hi Riya, Arjun here. Raised with payroll as HR-4809. The corrected Form 16 will be in your profile by Thu 17 Dec.' }],
+    chat: [{ t: 'Hi. Ask me about leave, payroll, policies or training. If I cannot answer, I will hand over to HR.' }],
+  });
+  const set = (p) => setS((o) => ({ ...o, ...p }));
+  const toast = (t) => { const id = Math.random(); setToasts((a) => [...a.slice(-1), { id, t }]); setTimeout(() => setToasts((a) => a.filter((x) => x.id !== id)), 3600); };
+  const c = { wf, mobile, role, go, toast, s, set };
+  if (screen === 'login') return <Login mobile={mobile} role={role} setRole={setRole} onEnter={() => go('dashboard')} />;
+  const me = role === 'hr' ? HRP : EMP;
+  const Screen = { dashboard: Dashboard, profile: Profile, performance: Performance, comms: Comms }[screen];
+  const RoleSeg = (
+    <div className="seg light" role="group" aria-label="Role">
+      <button aria-pressed={role === 'employee'} onClick={() => setRole('employee')}><User size={13} />{mobile ? 'Emp' : 'Employee View'}</button>
+      <button aria-pressed={role === 'hr'} onClick={() => setRole('hr')}><Users size={13} />{mobile ? 'HR' : 'HR Recruiter View'}</button>
+    </div>
+  );
+  return (
+    <div className="app absolute inset-0 flex">
+      {!mobile && (
+        <nav className="side flex flex-col gap-1 p-3" style={{ width: collapsed ? 64 : 228, transition: 'width .18s' }} aria-label="Main">
+          <div className="h-10 flex items-center px-1.5 mb-2">{collapsed ? <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg" style={{ background: 'var(--coral)', color: '#fff' }}><Layers size={15} /></span> : <Logo light />}</div>
+          {SCREENS.map((x) => (
+            <button key={x.id} className="navitem" aria-current={screen === x.id ? 'page' : undefined} onClick={() => go(x.id)} title={x.label}>
+              <x.icon size={17} className="flex-none" />{!collapsed && <span className="truncate">{x.id === 'profile' && role === 'hr' ? 'Employee Profiles' : x.label}</span>}
+            </button>
+          ))}
+          <button className="navitem" onClick={() => setChatOpen(true)} title="AI HR Assistant"><Bot size={17} className="flex-none" />{!collapsed && 'AI HR Assistant'}</button>
+          <div className="flex-1" />
+          {!collapsed && <div className="text-[11.5px] p-2.5 rounded-lg" style={{ background: 'rgba(255,255,255,.07)' }}><div className="flex items-center gap-1.5 font-semibold" style={{ color: '#fff' }}><RefreshCw size={12} />Payroll · ATS · LMS</div>Synced 08:30 today</div>}
+          <button className="navitem" onClick={() => go('login')} title="Sign out"><LogOut size={17} className="flex-none" />{!collapsed && 'Sign out'}</button>
+        </nav>
+      )}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="flex items-center gap-2.5 px-3.5 h-14 flex-none" style={{ background: 'var(--card)', borderBottom: '1px solid var(--line)' }}>
+          {mobile ? <Logo /> : (
+            <>
+              <button className="btn btn-sm" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}</button>
+              <div className="relative w-[240px]"><Search size={14} className="absolute left-2.5 top-2.5 muted" /><label className="sr-only" htmlFor="hd-search">Search</label><input id="hd-search" className="input" style={{ paddingLeft: 30 }} placeholder="Search people, policies, requests" /></div>
+            </>
+          )}
+          <div className="flex-1" />
+          {RoleSeg}
+          <button className="btn btn-sm relative" aria-label="Notifications" onClick={() => toast(role === 'hr' ? `${s.approvals.length} approvals are waiting.` : 'Self-assessment is due in 5 days.')}><Bell size={15} /><span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full" style={{ background: 'var(--coral)' }} /></button>
+          {!mobile && <div className="flex items-center gap-2"><Avatar name={me.name} /><div className="text-[12px] leading-tight"><b>{me.name}</b><div className="muted">{me.title}</div></div></div>}
+        </header>
+        <main className="flex-1 overflow-y-auto" style={{ padding: mobile ? '14px 14px 90px' : '20px 22px 80px' }}><Screen c={c} /></main>
+        {mobile && (
+          <nav className="flex flex-none" style={{ background: 'var(--card)', borderTop: '1px solid var(--line)' }} aria-label="Main">
+            {SCREENS.map((x) => <button key={x.id} className="tab" aria-current={screen === x.id ? 'page' : undefined} onClick={() => go(x.id)}><x.icon size={19} />{x.short}</button>)}
+          </nav>
+        )}
+      </div>
+      {!chatOpen && <button className="fab" style={{ right: 16, bottom: mobile ? 74 : 18 }} onClick={() => setChatOpen(true)}><Sparkles size={16} />{mobile ? 'Ask HR' : 'AI HR Assistant'}{screen === 'dashboard' && <N n={5} />}</button>}
+      {chatOpen && <Assistant c={c} onClose={() => setChatOpen(false)} />}
+      {s.leaveOpen && <LeaveSheet c={c} />}
+      <div className="absolute left-0 right-0 flex flex-col items-center gap-2 px-4 pointer-events-none" style={{ bottom: mobile ? 70 : 20, zIndex: 40 }} aria-live="polite">
+        {toasts.map((t) => <div key={t.id} className="toast">{t.t}</div>)}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- User flow ---------- */
+function Flow({ jump }) {
+  const dest = [
+    { id: 'profile', y: 40, t: 'Employee Profile', o: ['Upload or verify documents', 'Track L&D, view payslips'] },
+    { id: 'performance', y: 160, t: 'Performance Review', o: ['Rate goals inline, submit', 'Export report as PDF or CSV'] },
+    { id: 'comms', y: 280, t: 'Communication Hub', o: ['Acknowledge announcements', 'RSVP, pulse survey, HR helpdesk'] },
+    { id: 'ai', y: 400, t: 'AI HR Assistant', o: ['Answer with policy source', 'Escalate to HR as a ticket'] },
+  ];
+  const Node = ({ x, y, w = 170, h = 64, t, sub, fill = '#fff', stroke = 'var(--line)', col = 'var(--ink)', to }) => (
+    <g onClick={() => to && jump(to)} style={{ cursor: to ? 'pointer' : 'default' }} tabIndex={to ? 0 : undefined} role={to ? 'link' : undefined} aria-label={to ? `Open ${t}` : undefined} onKeyDown={(e) => to && e.key === 'Enter' && jump(to)}>
+      <rect x={x} y={y} width={w} height={h} rx="12" fill={fill} stroke={stroke} strokeWidth="1.5" />
+      <text x={x + w / 2} y={y + (sub ? 27 : 37)} textAnchor="middle" fontFamily="var(--display)" fontWeight="700" fontSize="13.5" fill={col}>{t}</text>
+      {sub && <text x={x + w / 2} y={y + 45} textAnchor="middle" fontSize="11" fill={col} opacity=".75">{sub}</text>}
+    </g>
+  );
+  const A = ({ d, dash, label, lx, ly }) => (<><path d={d} fill="none" stroke="var(--muted)" strokeWidth="1.5" strokeDasharray={dash ? '5 4' : undefined} markerEnd="url(#ah)" />{label && <text x={lx} y={ly} fontSize="11" fontWeight="600" fill="var(--muted)">{label}</text>}</>);
+  return (
+    <div className="max-w-[1180px] mx-auto flex flex-col gap-4">
+      <div><p className="over">End-to-end navigation</p><h1 className="disp font-extrabold text-[22px]">User flow diagram</h1><p className="muted text-[13px]">Every destination is one tap from the dashboard on both devices. Select a screen node to open it in the UI prototype.</p></div>
+      <div className="card p-3 overflow-x-auto">
+        <svg viewBox="0 0 1120 520" style={{ minWidth: 940, width: '100%' }} role="img" aria-label="Flow from login through role check to dashboards and four destinations">
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)" /></marker></defs>
+          {[['ENTRY', 20], ['ROLE BRANCH', 218], ['HOME', 392], ['DESTINATIONS', 650], ['KEY OUTCOMES', 890]].map(([l, x]) => <text key={l} x={x} y="18" fontSize="10.5" fontWeight="600" letterSpacing="1.2" fill="var(--muted)">{l}</text>)}
+          <Node x={20} y={218} w={150} t="Login" sub="Hero Vired SSO" fill="var(--navy)" stroke="var(--navy)" col="#fff" to="login" />
+          <A d="M170 250H222" />
+          <path d="M270 202L318 250L270 298L222 250Z" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+          <text x="270" y="247" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--warn)">Role</text>
+          <text x="270" y="261" textAnchor="middle" fontSize="10" fill="var(--warn)">check</text>
+          <A d="M270 202V132H392" label="Employee" lx="282" ly="124" />
+          <A d="M270 298V368H392" label="HR Recruiter" lx="282" ly="386" />
+          <Node x={392} y={100} w={180} t="Employee Dashboard" sub="Check in · leave · reminders" to="dashboard" stroke="var(--navy2)" />
+          <Node x={392} y={336} w={180} t="HR Recruiter Dashboard" sub="Approvals · pipeline · export" to="dashboard-hr" stroke="var(--navy2)" />
+          <path d="M572 132H612M572 368H612M612 72V432" fill="none" stroke="var(--muted)" strokeWidth="1.5" />
+          {dest.map((d) => (
+            <g key={d.id}>
+              <A d={`M612 ${d.y + 32}H650`} />
+              <Node x={650} y={d.y} w={190} t={d.t} sub={d.id === 'ai' ? 'Floating on every screen' : 'Sidebar · bottom nav'} to={d.id === 'ai' ? null : d.id} fill={d.id === 'ai' ? 'var(--indigo-soft)' : '#fff'} stroke={d.id === 'ai' ? 'var(--indigo)' : 'var(--line)'} col={d.id === 'ai' ? 'var(--indigo)' : 'var(--ink)'} />
+              <A d={`M840 ${d.y + 32}H886`} dash />
+              <rect x="890" y={d.y + 2} width="214" height="60" rx="8" fill="var(--bg)" />
+              {d.o.map((o, i) => <text key={o} x="902" y={d.y + 26 + i * 19} fontSize="11.5" fill="var(--ink)">• {o}</text>)}
+            </g>
+          ))}
+          <path d="M745 400V344" fill="none" stroke="var(--indigo)" strokeWidth="1.5" strokeDasharray="5 4" markerEnd="url(#ah)" />
+          <text x="20" y="492" fontSize="11.5" fill="var(--muted)">Solid arrow: navigation. Dashed arrow: result of the screen. The assistant hands off to the HR helpdesk in the Communication Hub when it cannot answer.</text>
+          <text x="20" y="510" fontSize="11.5" fill="var(--muted)">Role can be switched in the app header at any point; the same four destinations adapt to the persona.</text>
+        </svg>
+      </div>
+      <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))' }}>
+        {[['Attendance check-in', '1 tap', 'Dashboard quick action'], ['Apply for one day of leave', '2 taps', 'Open sheet, submit'], ['Approve a request (HR)', '1 tap', 'In the approvals widget'], ['Export a report', '1 tap', 'Dashboard or review screen'], ['Ask a policy question', '2 taps', 'Open assistant, pick a prompt']].map(([t, n, sub]) => (
+          <div key={t} className="card p-3.5"><div className="disp font-extrabold text-[20px]" style={{ color: 'var(--coral)' }}>{n}</div><b className="text-[13px]">{t}</b><div className="muted text-[12px]">{sub}</div></div>
+        ))}
+      </div>
+      <p className="muted text-[12px]">Tap counts are measured from the dashboard in this prototype.</p>
+    </div>
+  );
+}
+
+/* ---------- Design system ---------- */
+function DesignSystem() {
+  const pal = [
+    ['Navy 900', '#0B1B3A', 'Primary. Navigation, primary buttons', 1], ['Navy 700', '#1D3461', 'Hover, data bars', 1], ['Coral', '#D6402B', 'Accent. One key action per screen', 1], ['Indigo', '#4B4FD9', 'AI assistant, links', 1],
+    ['Ink', '#16233B', 'Body text', 1], ['Slate 600', '#51607A', 'Secondary text', 1], ['Slate 200', '#DDE3EC', 'Borders, dividers', 0], ['Mist', '#F3F5F9', 'App background', 0], ['White', '#FFFFFF', 'Cards', 0],
+  ];
+  const status = [['Success', '#17845A', '#E3F4EC', 'Verified, approved, synced'], ['Warning', '#B86E00', '#FDF1DC', 'Due soon, with approver'], ['Danger', '#C8322B', '#FBE7E5', 'Overdue, mandatory'], ['Info', '#1F6FEB', '#E4EEFD', 'Awaiting HR, informational']];
+  const type = [['Display', '28 / 34', 'Manrope ExtraBold', { fontFamily: 'var(--display)', fontWeight: 800, fontSize: 28 }], ['Heading 1', '22 / 28', 'Manrope ExtraBold', { fontFamily: 'var(--display)', fontWeight: 800, fontSize: 22 }], ['Heading 2', '14.5 / 20', 'Manrope Bold', { fontFamily: 'var(--display)', fontWeight: 700, fontSize: 14.5 }], ['Body', '14 / 20', 'IBM Plex Sans Regular', { fontSize: 14 }], ['Caption', '12 / 16', 'IBM Plex Sans Medium', { fontSize: 12, fontWeight: 500 }], ['Overline', '11 / 14', 'IBM Plex Sans SemiBold, caps', { fontSize: 11, fontWeight: 600, letterSpacing: '.08em', textTransform: 'uppercase' }], ['Annotation', '12 / 16', 'IBM Plex Mono (wireframes)', { fontFamily: 'var(--mono)', fontSize: 12 }]];
+  const icons = { LayoutDashboard, User, Target, MessageSquare, Bot, Bell, Clock, CalendarPlus, ClipboardCheck, Download, ShieldCheck, Lock, RefreshCw, Users, FileText, GraduationCap, Wallet, Megaphone, BookOpen, CalendarDays, BarChart3, LifeBuoy, Send, Sparkles };
+  return (
+    <div className="max-w-[1180px] mx-auto flex flex-col gap-4">
+      <div><p className="over">Visual style guide</p><h1 className="disp font-extrabold text-[22px]">ViredHR design system</h1></div>
+      <Card title="Colour palette" icon={Palette}>
+        <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))' }}>
+          {pal.map(([n, h, u, dark]) => (
+            <div key={n} className="rounded-xl overflow-hidden" style={{ border: '1px solid var(--line)' }}>
+              <div className="h-16 flex items-end p-2 text-[11px] font-semibold num" style={{ background: h, color: dark ? '#fff' : 'var(--ink)' }}>{h}</div>
+              <div className="p-2.5"><b className="text-[13px]">{n}</b><div className="muted text-[11.5px]">{u}</div></div>
+            </div>
+          ))}
+        </div>
+        <p className="over mt-4 mb-2">Status colours (kept separate from the accent)</p>
+        <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(270px,1fr))' }}>
+          {status.map(([n, h, soft, u]) => (
+            <div key={n} className="flex items-center gap-3 p-2.5 rounded-xl" style={{ border: '1px solid var(--line)' }}>
+              <span className="w-10 h-10 rounded-lg flex-none" style={{ background: h }} /><span className="w-10 h-10 rounded-lg flex-none" style={{ background: soft, border: '1px solid var(--line)' }} />
+              <div className="text-[12px]"><b className="text-[13px]">{n}</b><div className="num muted">{h} · {soft}</div><div className="muted">{u}</div></div>
+            </div>
+          ))}
+        </div>
+      </Card>
+      <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))' }}>
+        <Card title="Typography scale" icon={FileText}>
+          {type.map(([n, sz, f, st]) => (
+            <div key={n} className="row flex-wrap"><span style={st} className="flex-1 min-w-[150px]">{n === 'Overline' ? 'Official channel' : n === 'Annotation' ? '1-click leave apply' : 'Good afternoon, Riya'}</span><span className="text-[11.5px] muted text-right"><b style={{ color: 'var(--ink)' }}>{n}</b> · {sz}<br />{f}</span></div>
+          ))}
+        </Card>
+        <Card title="Components" icon={Layers}>
+          <p className="over mb-2">Buttons</p>
+          <div className="flex flex-wrap gap-2"><button className="btn btn-accent">Key action</button><button className="btn btn-primary">Primary</button><button className="btn">Secondary</button><button className="btn btn-sm">Small</button></div>
+          <p className="over mt-4 mb-2">Status badges</p>
+          <div className="flex flex-wrap gap-2"><Badge tone="ok">Verified</Badge><Badge tone="warn">Due in 5 days</Badge><Badge tone="bad">Overdue</Badge><Badge tone="info">Awaiting HR</Badge><Badge>Leave</Badge><Badge tone="ai">Policy source</Badge></div>
+          <p className="over mt-4 mb-2">Progress and choice chips</p>
+          <div className="flex flex-col gap-2"><Bar v={75} tone="indigo" /><Bar v={95} tone="ok" /><div className="flex gap-2"><span className="chip" aria-pressed="true">Casual · 6 left</span><span className="chip">Sick · 5 left</span></div></div>
+          <p className="over mt-4 mb-2">Shape and spacing</p>
+          <p className="text-[12.5px] muted">4 px spacing unit. Cards 14 px radius, controls 9 px, badges fully rounded. One hairline border and a 1 px shadow; no heavy elevation. Touch targets are at least 44 px high on mobile.</p>
+        </Card>
+      </div>
+      <Card title="Icon set · Lucide, 1.5 px stroke, 16 to 19 px" icon={Sparkles}>
+        <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(112px,1fr))' }}>
+          {Object.entries(icons).map(([n, I]) => <div key={n} className="flex flex-col items-center gap-1.5 p-2.5 rounded-lg text-[10.5px] muted text-center" style={{ background: 'var(--bg)' }}><I size={19} style={{ color: 'var(--navy)' }} />{n}</div>)}
+        </div>
+      </Card>
+      <Card title="Why this fits Hero Vired" icon={GraduationCap}>
+        <div className="grid gap-4 text-[13px]" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))' }}>
+          {[['Trust first', 'Deep navy carries payroll, documents and reviews with the seriousness HR data needs. Security cues sit next to sign-in, where confidence is decided.'],
+            ['Hero-inspired energy, used sparingly', 'Coral red echoes the Hero group identity and is reserved for one key action per screen, so the next step is never ambiguous.'],
+            ['Digital-first and light', 'White cards on a soft neutral ground, one border weight and a compact type scale keep screens fast to scan for weekly users and dense enough for daily recruiters.'],
+            ['Built for a hybrid workforce', 'Every component is designed at 390 px first. The same four destinations and the assistant appear on both devices, so nothing is desktop-only.'],
+            ['Clear status language', 'Green, amber, red and blue mean the same thing everywhere and always come with a label, so status never depends on colour alone.'],
+            ['AI is visibly distinct', 'Indigo marks anything the assistant says and always shows its policy source, with an escalation path to a person.']].map(([t, d]) => (
+            <div key={t}><b className="disp">{t}</b><p className="muted mt-1">{d}</p></div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+/* ---------- Showcase shell ---------- */
+function App() {
+  const narrow = typeof window !== 'undefined' && window.innerWidth < 820;
+  const [mode, setMode] = useState('ui');
+  const [device, setDevice] = useState(narrow ? 'mobile' : 'desktop');
+  const [role, setRole] = useState('employee');
+  const [screen, setScreen] = useState('dashboard');
+  const wf = mode === 'wire';
+  const mobile = device === 'mobile';
+  const appMode = mode === 'wire' || mode === 'ui';
+  const jump = (to) => { if (to === 'dashboard-hr') { setRole('hr'); setScreen('dashboard'); } else { if (to === 'dashboard') setRole('employee'); setScreen(to); } setMode('ui'); };
+  const notes = NOTES[screen] || [];
+  const Notes = (
+    <aside className="blueprint p-3.5 text-[12px] flex-1" style={{ minWidth: 260 }} aria-label="UX annotations">
+      <b className="text-[12.5px]">UX annotations · {screen === 'login' ? 'Login' : SCREENS.find((x) => x.id === screen).label}</b>
+      <ol className="mt-2.5 grid gap-2.5" style={{ gridTemplateColumns: mobile ? '1fr' : 'repeat(auto-fit,minmax(250px,1fr))' }}>
+        {notes.map(([t, d, g], i) => (
+          <li key={t} className="flex gap-2"><span className="note-n">{i + 1}</span><span><b>{t}</b><br />{d}<br /><span style={{ color: '#1F4FA8', fontWeight: 600 }}>{g}</span></span></li>
+        ))}
+      </ol>
+    </aside>
+  );
+  return (
+    <div className="min-h-full flex flex-col">
+      <div className="bar-top px-4 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 sticky top-0 z-50">
+        <div className="mr-auto">
+          <div className="disp font-extrabold text-[15px] flex items-center gap-2"><Logo light /><span style={{ color: '#9FB0CE', fontWeight: 600 }}>UX/UI showcase</span></div>
+          <div className="text-[11px]" style={{ color: '#9FB0CE' }}>MBA concept for Hero Vired · sample data · not an official Hero Vired product</div>
+        </div>
+        <div className="seg" role="group" aria-label="View mode">
+          {[['wire', 'UX Wireframes', PenTool], ['ui', 'UI Prototype', Sparkles], ['flow', 'User Flow', Workflow], ['system', 'Design System', Palette]].map(([id, l, I]) => (
+            <button key={id} aria-pressed={mode === id} onClick={() => setMode(id)}><I size={14} />{l}</button>
+          ))}
+        </div>
+        <div className="seg" role="group" aria-label="Device">
+          <button aria-pressed={!mobile} disabled={!appMode} onClick={() => setDevice('desktop')}><Monitor size={14} />Desktop</button>
+          <button aria-pressed={mobile} disabled={!appMode} onClick={() => setDevice('mobile')}><Smartphone size={14} />Mobile</button>
+        </div>
+      </div>
+      {appMode && (
+        <div className="px-4 py-2 flex flex-wrap items-center gap-2" style={{ background: '#fff', borderBottom: '1px solid var(--line)' }}>
+          <span className="over">Screen</span>
+          {[{ id: 'login', label: 'Login / Registration' }, ...SCREENS].map((x, i) => (
+            <button key={x.id} className="chip" style={{ padding: '4px 10px' }} aria-pressed={screen === x.id} onClick={() => setScreen(x.id)}><span className="num opacity-60">{i + 1}</span>{x.label}</button>
+          ))}
+          <span className="muted text-[12px] ml-auto">{wf ? 'Low-fidelity · numbered markers match the annotations' : 'High-fidelity · everything is clickable'}</span>
+        </div>
+      )}
+      <div className="flex-1 p-4">
+        {mode === 'flow' && <Flow jump={jump} />}
+        {mode === 'system' && <DesignSystem />}
+        {appMode && (
+          <div className={cx('mx-auto flex gap-4', mobile ? 'flex-wrap justify-center items-start max-w-[860px]' : 'flex-col max-w-[1320px]')}>
+            <div className={mobile ? '' : 'overflow-x-auto'} style={mobile ? { width: 'min(408px,100%)' } : undefined}>
+              <div className={cx('frame', wf && 'wf', mobile ? 'frame-mobile' : 'frame-desktop')} style={mobile ? { height: 800 } : { height: 760, minWidth: 1000 }}>
+                <Product wf={wf} mobile={mobile} role={role} setRole={setRole} screen={screen} go={setScreen} />
+              </div>
+            </div>
+            {wf && Notes}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
